@@ -1,0 +1,309 @@
+:root {
+    --bg-color: #F0F0F0; /* Slightly warmer off-white */
+    --text-color: #1A1A1A;
+    --accent-color: #FF4400; /* Distinct orange */
+    --panel-bg: #EAEAEA;
+    --border-color: #A0A0A0;
+    --ui-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --ascii-font: 'Roboto Mono', monospace;
+    --shadow-soft: 0 10px 30px -10px rgba(0,0,0,0.15);
+    --knob-size: 14px;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--ui-font);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#ascii-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--ascii-font);
+    font-size: 10px; /* Slightly smaller for density */
+    line-height: 10px;
+    white-space: pre;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+    user-select: none;
+    pointer-events: none;
+    color: var(--text-color);
+    opacity: 0.85;
+}
+
+/* Control Panel - TE Style */
+.panel {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 260px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    padding: 24px;
+    z-index: 10;
+    box-shadow: var(--shadow-soft);
+    border-radius: 4px;
+    backdrop-filter: blur(10px); /* Glassmorphism hint */
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.brand {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-color);
+}
+
+.status-light {
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent-color);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-color);
+    animation: pulse 3s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+    100% { opacity: 0.6; transform: scale(1); }
+}
+
+.control-group {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+}
+
+.control-group:last-child {
+    margin-bottom: 0;
+}
+
+.row-group {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.control-group label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    color: var(--text-color);
+    opacity: 0.6;
+}
+
+/* Custom Range Slider - Industrial Look */
+input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    background: transparent;
+    margin: 0;
+}
+
+input[type=range]:focus {
+    outline: none;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 2px;
+    cursor: pointer;
+    background: var(--text-color);
+    border-radius: 0;
+    opacity: 0.2;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: var(--knob-size);
+    width: var(--knob-size);
+    border-radius: 50%;
+    background: var(--accent-color);
+    cursor: pointer;
+    margin-top: -6px; /* (height of track - height of thumb) / 2 */
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    border: 2px solid var(--panel-bg);
+}
+
+input[type=range]:active::-webkit-slider-thumb {
+    transform: scale(1.1);
+}
+
+/* Select Styling - Minimalist */
+.select-wrapper {
+    position: relative;
+}
+
+.select-wrapper::after {
+    content: "↓";
+    font-size: 10px;
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-color);
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    background-color: rgba(0,0,0,0.05);
+    border: 1px solid transparent;
+    padding: 8px 12px;
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    color: var(--text-color);
+    transition: all 0.2s;
+}
+
+select:hover {
+    background-color: rgba(0,0,0,0.08);
+}
+
+select:focus {
+    border-color: var(--accent-color);
+}
+
+/* Toggle Switch - Technical Style */
+.toggle-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-label {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0,0,0,0.1);
+    transition: .3s;
+    border-radius: 20px;
+    border: 1px solid transparent;
+}
+
+.toggle-label:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 2px;
+    bottom: 2px;
+    background-color: var(--text-color);
+    transition: .3s;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+input:checked + .toggle-label {
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+}
+
+input:checked + .toggle-label:before {
+    transform: translateX(16px);
+    background-color: var(--bg-color);
+}
+
+/* Button Styling */
+.btn-toggle {
+    background: transparent;
+    border: 1px solid var(--text-color);
+    color: var(--text-color);
+    font-family: var(--ui-font);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0.7;
+}
+
+.btn-toggle:hover {
+    opacity: 1;
+}
+
+.btn-toggle.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+    opacity: 1;
+}
+
+/* Dark Mode Overrides */
+body.dark-mode {
+    --bg-color: #0A0A0A;
+    --text-color: #E0E0E0;
+    --panel-bg: #141414;
+    --border-color: #333333;
+}
+
+body.dark-mode select {
+    background-color: rgba(255,255,255,0.1);
+}
+
+body.dark-mode .toggle-label {
+    background-color: rgba(255,255,255,0.15);
+}
+
+/* Blueprint / Grid Overlay (Optional detail for "Design" feel) */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+body.dark-mode::before {
+    background-image: 
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+}

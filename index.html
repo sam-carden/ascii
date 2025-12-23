@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCII Wave Generator</title>
+    <!-- Google Fonts: Inter for UI, Roboto Mono for ASCII -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- MediaPipe Selfie Segmentation -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div id="ascii-container"></div>
+    <video id="webcam-video" playsinline style="display: none;"></video>
+    <canvas id="webcam-canvas" style="display: none;"></canvas>
+    
+    <div id="control-panel" class="panel">
+        <div class="panel-header">
+            <span class="brand">TE-ASCII / WR-01</span>
+            <span class="status-light"></span>
+        </div>
+        
+        <div class="control-group">
+            <label>PATTERN</label>
+            <div class="select-wrapper">
+                <select id="pattern-select">
+                    <option value="wave">WAVE</option>
+                    <option value="rain">RAIN</option>
+                    <option value="noise">NOISE</option>
+                    <option value="dancer">DANCER</option>
+                    <option value="face">FACE</option>
+                    <option value="glitch_dimension">GLITCH</option>
+                    <option value="pong">PING PONG</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>SPEED</label>
+            <input type="range" id="speed" min="0" max="100" value="50">
+        </div>
+
+        <div class="control-group">
+            <label>FREQUENCY</label>
+            <input type="range" id="frequency" min="1" max="100" value="30">
+        </div>
+        
+        <div class="control-group">
+            <label>CHAR SET</label>
+            <div class="select-wrapper">
+                <select id="charset">
+                    <option value="standard">STANDARD</option>
+                    <option value="blocks">BLOCKS</option>
+                    <option value="minimal">MINIMAL</option>
+                    <option value="matrix">MATRIX</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>AUDIO SOURCE</label>
+            <div class="select-wrapper">
+                <select id="mic-select">
+                    <option value="default">Default Input</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-group" id="camera-group" style="display: none;">
+            <label>CAMERA SOURCE</label>
+            <div class="select-wrapper">
+                <select id="camera-select">
+                    <option value="default">Default Camera</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-group row-group">
+            <div>
+                <label>AUDIO</label>
+                <button id="mic-toggle" class="btn-toggle">ENABLE MIC</button>
+            </div>
+            <div>
+                <label>THEME</label>
+                <div class="toggle-switch">
+                    <input type="checkbox" id="theme-toggle">
+                    <label for="theme-toggle" class="toggle-label"></label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-group row-group" id="camera-toggle-group" style="display: none;">
+             <div>
+                <label>CAMERA</label>
+                <button id="cam-toggle" class="btn-toggle">ENABLE CAM</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
