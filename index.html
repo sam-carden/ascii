@@ -24,9 +24,16 @@
     <div id="control-panel" class="panel">
         <div class="panel-header">
             <span class="brand">TE-ASCII / WR-01</span>
-            <span class="status-light"></span>
+            <div class="header-controls">
+                <span class="status-light"></span>
+                <button class="minimize-btn" id="minimize-btn" title="Minimize">
+                    <span class="minimize-icon">−</span>
+                    <span class="expand-icon">+</span>
+                </button>
+            </div>
         </div>
         
+        <div class="panel-content">
         <div class="control-group">
             <label>PATTERN</label>
             <div class="select-wrapper">
@@ -36,6 +43,7 @@
                     <option value="noise">NOISE</option>
                     <option value="dancer">DANCER</option>
                     <option value="face">FACE</option>
+                    <option value="ripple">RIPPLE</option>
                     <option value="glitch_dimension">GLITCH</option>
                     <option value="pong">PING PONG</option>
                 </select>
@@ -44,12 +52,20 @@
 
         <div class="control-group">
             <label>SPEED</label>
-            <input type="range" id="speed" min="0" max="100" value="50">
+            <div class="slider-container">
+                <input type="range" id="speed" min="0" max="100" value="50">
+                <div class="slider-track"></div>
+                <div class="slider-value" id="speed-value">50</div>
+            </div>
         </div>
 
         <div class="control-group">
             <label>FREQUENCY</label>
-            <input type="range" id="frequency" min="1" max="100" value="30">
+            <div class="slider-container">
+                <input type="range" id="frequency" min="1" max="100" value="30">
+                <div class="slider-track"></div>
+                <div class="slider-value" id="frequency-value">30</div>
+            </div>
         </div>
         
         <div class="control-group">
@@ -85,13 +101,28 @@
         <div class="control-group row-group">
             <div>
                 <label>AUDIO</label>
-                <button id="mic-toggle" class="btn-toggle">ENABLE MIC</button>
+                <div class="toggle-container">
+                    <div class="toggle-switch-physical">
+                        <input type="checkbox" id="mic-toggle">
+                        <label for="mic-toggle" class="toggle-handle">
+                            <span class="toggle-track"></span>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="indicator-light" id="mic-indicator"></div>
+                </div>
             </div>
             <div>
                 <label>THEME</label>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="theme-toggle">
-                    <label for="theme-toggle" class="toggle-label"></label>
+                <div class="toggle-container">
+                    <div class="toggle-switch-physical">
+                        <input type="checkbox" id="theme-toggle">
+                        <label for="theme-toggle" class="toggle-handle">
+                            <span class="toggle-track"></span>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="indicator-light" id="theme-indicator"></div>
                 </div>
             </div>
         </div>
@@ -99,8 +130,18 @@
         <div class="control-group row-group" id="camera-toggle-group" style="display: none;">
              <div>
                 <label>CAMERA</label>
-                <button id="cam-toggle" class="btn-toggle">ENABLE CAM</button>
+                <div class="toggle-container">
+                    <div class="toggle-switch-physical">
+                        <input type="checkbox" id="cam-toggle">
+                        <label for="cam-toggle" class="toggle-handle">
+                            <span class="toggle-track"></span>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="indicator-light" id="cam-indicator"></div>
+                </div>
             </div>
+        </div>
         </div>
     </div>
 

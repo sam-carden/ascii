@@ -52,7 +52,9 @@ const state = {
         score1: 0,
         score2: 0,
         lastTime: 0
-    }
+    },
+    // Ripple State
+    ripples: []
 };
 
 // Character Sets
@@ -61,6 +63,91 @@ const charSets = {
     blocks: " ░▒▓█",
     minimal: " .|/-\\",
     matrix: " :.|*#",
+};
+
+// --- SOUND EFFECTS (8-BIT) ---
+const soundManager = {
+    ctx: null,
+    enabled: true,
+    
+    init() {
+        if (!this.enabled) return;
+        if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    },
+    
+    playTone(freq, type, duration, vol = 0.1, slideFreq = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        if (slideFreq) {
+            osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+        }
+        
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+        
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+    },
+    
+    // UI Sounds
+    uiClick() {
+        // High pitched blip
+        this.playTone(800, 'square', 0.1, 0.05);
+    },
+    
+    uiToggle() {
+         // Lower mechanical tick
+        this.playTone(400, 'triangle', 0.05, 0.05);
+    },
+    
+    uiSlide() {
+        // Very short tick for slider movement
+        // Throttled in implementation
+        this.playTone(600, 'square', 0.02, 0.02);
+    },
+
+    // Game Sounds
+    pongHit() {
+        // Classic ping
+        this.playTone(440, 'square', 0.1, 0.1);
+    },
+    
+    pongWall() {
+        // Lower thud
+        this.playTone(220, 'square', 0.1, 0.1);
+    },
+    
+    pongScore() {
+        // Win sound
+        this.playTone(440, 'square', 0.1, 0.1);
+        setTimeout(() => this.playTone(880, 'square', 0.3, 0.1), 100);
+    },
+    
+    pongMiss() {
+        // Lose sound
+        this.playTone(200, 'sawtooth', 0.3, 0.1, 50);
+    },
+    
+    ripple() {
+        // Water drop effect
+        this.playTone(600, 'sine', 0.3, 0.1, 150);
+    }
 };
 
 // Measure Character Dimensions
@@ -144,9 +231,10 @@ async function initAudio(deviceId = 'default') {
         state.audioEnabled = true;
         state.selectedDeviceId = deviceId;
         
-        const btn = document.getElementById('mic-toggle');
-        btn.classList.add('active');
-        btn.textContent = 'MIC ON';
+        const toggle = document.getElementById('mic-toggle');
+        const indicator = document.getElementById('mic-indicator');
+        toggle.checked = true;
+        indicator.classList.add('active');
 
         getAudioDevices();
         
@@ -154,8 +242,10 @@ async function initAudio(deviceId = 'default') {
         console.error('Audio initialization failed', err);
         alert('Could not access microphone. Please check permissions.');
         state.audioEnabled = false;
-        document.getElementById('mic-toggle').classList.remove('active');
-        document.getElementById('mic-toggle').textContent = 'ENABLE MIC';
+        const toggle = document.getElementById('mic-toggle');
+        const indicator = document.getElementById('mic-indicator');
+        toggle.checked = false;
+        indicator.classList.remove('active');
     }
 }
 
@@ -255,17 +345,20 @@ async function initCamera(deviceId = 'default') {
         // Init ML if not already
         initSegmentation();
 
-        const btn = document.getElementById('cam-toggle');
-        btn.classList.add('active');
-        btn.textContent = 'CAM ON';
+        const toggle = document.getElementById('cam-toggle');
+        const indicator = document.getElementById('cam-indicator');
+        toggle.checked = true;
+        indicator.classList.add('active');
 
         getVideoDevices();
     } catch (err) {
         console.error('Camera initialization failed', err);
         alert('Could not access camera. Please check permissions.');
         state.cameraEnabled = false;
-        document.getElementById('cam-toggle').classList.remove('active');
-        document.getElementById('cam-toggle').textContent = 'ENABLE CAM';
+        const toggle = document.getElementById('cam-toggle');
+        const indicator = document.getElementById('cam-indicator');
+        toggle.checked = false;
+        indicator.classList.remove('active');
     }
 }
 
@@ -371,6 +464,50 @@ const patterns = {
         return -1; // Handled in render()
     },
     
+    ripple: (x, y, rows, cols, time) => {
+        let totalAmp = 0;
+        const aspect = state.charWidth / state.charHeight;
+        
+        for (const r of state.ripples) {
+            const age = time - r.startTime;
+            if (age < 0) continue;
+            
+            const dx = x - r.x;
+            const dy = (y - r.y) / aspect;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            
+            // Physical wave parameters
+            const waveSpeed = 25;      // Speed of the wave front
+            const wavelength = 6;      // Distance between peaks
+            const frequency = (Math.PI * 2) / wavelength;
+            
+            // Distance from the wave center (expanding ring)
+            const centerDist = age * waveSpeed;
+            const distDiff = dist - centerDist;
+            
+            // Envelope: Confines the wave to a packet around the center distance
+            // We widen it slightly (divisor 6) to allow more visible rings
+            const envelope = Math.exp(-Math.pow(distDiff / 6, 2));
+            
+            // Traveling Sine Wave: cos(k * r - w * t)
+            // But since we track the packet center, we can just oscillate based on distance from that center
+            // relative to phase. 
+            const carrier = Math.sin(distDiff * frequency);
+            
+            // Decay: Amplitude falls off with time and slightly with distance (1/sqrt(r) approx)
+            // But we use a simpler time decay
+            const strength = r.strength || 1.0;
+            const decayRate = r.decaySpeed || 0.3;
+            const timeDecay = Math.max(0, 1 - age * decayRate);
+            
+            totalAmp += carrier * envelope * timeDecay * strength;
+        }
+        
+        // Map amplitude to character range
+        const z = -1 + (Math.abs(totalAmp) * 2.5);
+        return Math.max(-1, Math.min(1, z));
+    },
+
     pong: (x, y, rows, cols, time) => {
         // Pong Update Logic
         // We do this inside render loop, but cleaner to separate if needed.
@@ -438,8 +575,13 @@ async function animate(timestamp) {
     const audioSpeedMod = state.audioEnabled ? (1 + Math.pow(state.amplitude, 2) * 80) : 1;
     const trebleMod = state.audioEnabled ? (1 + state.treble) : 1;
     
-    const useSteadyTime = (state.pattern === 'dancer' || state.pattern === 'face' || state.pattern === 'pong');
+    const useSteadyTime = (state.pattern === 'dancer' || state.pattern === 'face' || state.pattern === 'pong' || state.pattern === 'ripple');
     state.time += state.speed * speedFactor * 0.016 * (useSteadyTime ? 1 : audioSpeedMod * trebleMod);
+    
+    // Cleanup ripples
+    if (state.pattern === 'ripple') {
+         state.ripples = state.ripples.filter(r => (state.time - r.startTime) < 5);
+    }
 
     state.frameCount++;
 
@@ -448,7 +590,7 @@ async function animate(timestamp) {
         await state.segmentationModel.send({image: video});
     }
     
-    // PONG LOGIC
+    // Pong Logic
     if (state.pattern === 'pong') {
         const { rows, cols } = state;
         const p = state.pong;
@@ -467,10 +609,12 @@ async function animate(timestamp) {
         if (p.ballY < 0) {
             p.ballY = 0;
             p.velY *= -1;
+            soundManager.pongWall();
         }
         if (p.ballY > rows) {
             p.ballY = rows;
             p.velY *= -1;
+            soundManager.pongWall();
         }
         
         // Paddle AI (Both sides auto-play for now, or P1 follows mouse?)
@@ -493,6 +637,7 @@ async function animate(timestamp) {
         // Left Pad (x ~ 4)
         if (p.ballX < 6 && Math.abs(p.ballY - p.pad1Y) < 5 && p.velX < 0) {
             p.velX *= -1;
+            soundManager.pongHit();
             // Add spin based on where ball hits paddle (top = up spin, bottom = down spin)
             const hitOffset = (p.ballY - p.pad1Y) / 5;
             p.velY += hitOffset * 0.3;
@@ -506,6 +651,7 @@ async function animate(timestamp) {
         // Right Pad (x ~ cols-4)
         if (p.ballX > cols - 6 && Math.abs(p.ballY - p.pad2Y) < 5 && p.velX > 0) {
             p.velX *= -1;
+            soundManager.pongHit();
             const hitOffset = (p.ballY - p.pad2Y) / 5;
             p.velY += hitOffset * 0.3;
             // Speed boost on hit when loud
@@ -523,10 +669,12 @@ async function animate(timestamp) {
         // Reset / Score
         if (p.ballX < 0) {
             p.score2++;
+            soundManager.pongMiss();
             p.ballX = cols/2; p.ballY = rows/2; p.velX = 1;
         }
         if (p.ballX > cols) {
             p.score1++;
+            soundManager.pongMiss(); // Or score sound depending on perspective
             p.ballX = cols/2; p.ballY = rows/2; p.velX = -1;
         }
     }
@@ -733,6 +881,43 @@ window.addEventListener('resize', () => {
     render();
 });
 
+window.addEventListener('mousedown', (e) => {
+    soundManager.init(); // Initialize audio context on user gesture
+    
+    // Prevent ripples if clicking on control panel
+    if (e.target.closest('#control-panel')) return;
+
+    if (state.pattern === 'ripple') {
+        const gridX = e.clientX / state.charWidth;
+        const gridY = e.clientY / state.charHeight;
+        
+        soundManager.ripple();
+        
+        // Main strong ripple
+        state.ripples.push({
+            x: gridX,
+            y: gridY,
+            startTime: state.time,
+            strength: 1.0,
+            decaySpeed: 0.3
+        });
+
+        // Add 2-3 smaller "splash" droplets nearby
+        const drops = Math.floor(Math.random() * 2) + 1;
+        for(let i=0; i<drops; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 2 + Math.random() * 3;
+            state.ripples.push({
+                x: gridX + Math.cos(angle) * dist,
+                y: gridY + Math.sin(angle) * dist,
+                startTime: state.time + 0.1 + Math.random() * 0.2, // Slight delay
+                strength: 0.5 + Math.random() * 0.3,
+                decaySpeed: 0.5 + Math.random() * 0.2 // Faster decay
+            });
+        }
+    }
+});
+
 window.addEventListener('mousemove', (e) => {
     state.mouseX = e.clientX;
     state.mouseY = e.clientY;
@@ -745,18 +930,25 @@ window.addEventListener('mousemove', (e) => {
 
 document.getElementById('speed').addEventListener('input', (e) => {
     state.speed = parseFloat(e.target.value);
+    document.getElementById('speed-value').textContent = Math.round(state.speed);
+    // Throttled sound for slider?
+    if (Math.random() > 0.8) soundManager.uiSlide();
 });
 
 document.getElementById('frequency').addEventListener('input', (e) => {
     state.frequency = parseFloat(e.target.value);
+    document.getElementById('frequency-value').textContent = Math.round(state.frequency);
+    if (Math.random() > 0.8) soundManager.uiSlide();
 });
 
 document.getElementById('charset').addEventListener('change', (e) => {
     state.charset = e.target.value;
+    soundManager.uiClick();
 });
 
 document.getElementById('pattern-select').addEventListener('change', (e) => {
     state.pattern = e.target.value;
+    soundManager.uiClick();
     
     const camGroup = document.getElementById('camera-group');
     const camToggle = document.getElementById('camera-toggle-group');
@@ -771,41 +963,52 @@ document.getElementById('pattern-select').addEventListener('change', (e) => {
 });
 
 document.getElementById('theme-toggle').addEventListener('change', (e) => {
+    soundManager.uiToggle();
     state.theme = e.target.checked ? 'dark' : 'light';
     document.body.classList.toggle('dark-mode', e.target.checked);
+    const indicator = document.getElementById('theme-indicator');
+    if (e.target.checked) {
+        indicator.classList.add('active');
+    } else {
+        indicator.classList.remove('active');
+    }
 });
 
-document.getElementById('mic-toggle').addEventListener('click', () => {
-    if (!state.audioEnabled) {
+document.getElementById('mic-toggle').addEventListener('change', (e) => {
+    soundManager.uiToggle();
+    const indicator = document.getElementById('mic-indicator');
+    if (e.target.checked) {
         initAudio(state.selectedDeviceId);
     } else {
         state.audioEnabled = false;
         if (state.audioContext) state.audioContext.suspend();
-        document.getElementById('mic-toggle').classList.remove('active');
-        document.getElementById('mic-toggle').textContent = 'ENABLE MIC';
+        indicator.classList.remove('active');
     }
 });
 
 document.getElementById('mic-select').addEventListener('change', (e) => {
+    soundManager.uiClick();
     state.selectedDeviceId = e.target.value;
     if (state.audioEnabled) {
         initAudio(state.selectedDeviceId);
     }
 });
 
-document.getElementById('cam-toggle').addEventListener('click', () => {
-    if (!state.cameraEnabled) {
+document.getElementById('cam-toggle').addEventListener('change', (e) => {
+    soundManager.uiToggle();
+    const indicator = document.getElementById('cam-indicator');
+    if (e.target.checked) {
         initCamera(state.selectedCameraId);
     } else {
         state.cameraEnabled = false;
         if (state.cameraStream) state.cameraStream.getTracks().forEach(t => t.stop());
-        document.getElementById('cam-toggle').classList.remove('active');
-        document.getElementById('cam-toggle').textContent = 'ENABLE CAM';
+        indicator.classList.remove('active');
         video.srcObject = null;
     }
 });
 
 document.getElementById('camera-select').addEventListener('change', (e) => {
+    soundManager.uiClick();
     state.selectedCameraId = e.target.value;
     if (state.cameraEnabled) {
         initCamera(state.selectedCameraId);
@@ -815,6 +1018,37 @@ document.getElementById('camera-select').addEventListener('change', (e) => {
 navigator.mediaDevices.addEventListener('devicechange', () => {
     getAudioDevices();
     getVideoDevices();
+});
+
+// Initialize theme indicator
+document.addEventListener('DOMContentLoaded', () => {
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIndicator = document.getElementById('theme-indicator');
+    if (themeToggle.checked) {
+        themeIndicator.classList.add('active');
+    }
+    
+    // Initialize slider values
+    document.getElementById('speed-value').textContent = Math.round(state.speed);
+    document.getElementById('frequency-value').textContent = Math.round(state.frequency);
+    
+    // Minimize button functionality
+    const minimizeBtn = document.getElementById('minimize-btn');
+    const panel = document.getElementById('control-panel');
+    const minimizeIcon = minimizeBtn.querySelector('.minimize-icon');
+    const expandIcon = minimizeBtn.querySelector('.expand-icon');
+    
+    minimizeBtn.addEventListener('click', () => {
+        soundManager.uiClick();
+        const isCollapsed = panel.classList.toggle('collapsed');
+        minimizeBtn.classList.toggle('collapsed', isCollapsed);
+        
+        if (isCollapsed) {
+            minimizeBtn.title = 'Expand';
+        } else {
+            minimizeBtn.title = 'Minimize';
+        }
+    });
 });
 
 init();

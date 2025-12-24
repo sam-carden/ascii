@@ -20,6 +20,7 @@ body {
     height: 100vh;
     width: 100vw;
     transition: background-color 0.3s ease, color 0.3s ease;
+    cursor: url('cursor.svg'), auto;
 }
 
 #ascii-container {
@@ -49,13 +50,30 @@ body {
     bottom: 32px;
     right: 32px;
     width: 260px;
-    background: var(--panel-bg);
+    background: 
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 1px,
+            rgba(0,0,0,0.02) 1px,
+            rgba(0,0,0,0.02) 2px
+        ),
+        linear-gradient(180deg, #F5F5F5 0%, #EAEAEA 100%);
     border: 1px solid var(--border-color);
     padding: 24px;
     z-index: 10;
-    box-shadow: var(--shadow-soft);
+    box-shadow: 
+        0 4px 12px rgba(0,0,0,0.15),
+        0 1px 3px rgba(0,0,0,0.1),
+        inset 0 1px 0 rgba(255,255,255,0.5),
+        inset 0 -1px 0 rgba(0,0,0,0.05);
     border-radius: 4px;
-    backdrop-filter: blur(10px); /* Glassmorphism hint */
+    backdrop-filter: blur(10px);
+    transition: 
+        width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        padding 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        min-width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
 }
 
 .panel-header {
@@ -65,6 +83,16 @@ body {
     margin-bottom: 28px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--border-color);
+    transition: 
+        margin-bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        padding-bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        border-bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .brand {
@@ -94,6 +122,15 @@ body {
     margin-bottom: 24px;
     display: flex;
     flex-direction: column;
+    opacity: 1;
+    transform: translateY(0);
+    transition: 
+        opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
+        margin-bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: 500px;
+    overflow: hidden;
 }
 
 .control-group:last-child {
@@ -116,12 +153,37 @@ body {
     opacity: 0.6;
 }
 
-/* Custom Range Slider - Industrial Look */
+/* Physical Slider - Teenage Engineering Style */
+.slider-container {
+    position: relative;
+    margin-top: 8px;
+}
+
+.slider-track {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 3px;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, #C0C0C0 0%, #A0A0A0 100%);
+    border: 1px solid #888;
+    border-radius: 2px;
+    box-shadow: 
+        inset 0 1px 2px rgba(0,0,0,0.2),
+        inset 0 -1px 1px rgba(255,255,255,0.3);
+    pointer-events: none;
+    z-index: 1;
+}
+
 input[type=range] {
     -webkit-appearance: none;
     width: 100%;
     background: transparent;
     margin: 0;
+    position: relative;
+    z-index: 2;
+    height: 20px;
 }
 
 input[type=range]:focus {
@@ -130,27 +192,72 @@ input[type=range]:focus {
 
 input[type=range]::-webkit-slider-runnable-track {
     width: 100%;
-    height: 2px;
+    height: 3px;
     cursor: pointer;
-    background: var(--text-color);
+    background: transparent;
     border-radius: 0;
-    opacity: 0.2;
 }
 
 input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    height: var(--knob-size);
-    width: var(--knob-size);
+    height: 18px;
+    width: 18px;
     border-radius: 50%;
-    background: var(--accent-color);
+    background: 
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, transparent 50%),
+        linear-gradient(135deg, #F5F5F5 0%, #D0D0D0 50%, #B0B0B0 100%);
     cursor: pointer;
-    margin-top: -6px; /* (height of track - height of thumb) / 2 */
-    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-    border: 2px solid var(--panel-bg);
+    margin-top: -7.5px;
+    border: 2px solid #888;
+    box-shadow: 
+        0 2px 4px rgba(0,0,0,0.3),
+        inset 0 1px 2px rgba(255,255,255,0.8),
+        inset 0 -1px 1px rgba(0,0,0,0.2),
+        inset 2px 2px 2px rgba(0,0,0,0.1);
+    transition: all 0.1s ease;
 }
 
 input[type=range]:active::-webkit-slider-thumb {
-    transform: scale(1.1);
+    transform: scale(1.15);
+    box-shadow: 
+        0 3px 6px rgba(0,0,0,0.4),
+        inset 0 1px 2px rgba(255,255,255,0.8),
+        inset 0 -1px 1px rgba(0,0,0,0.2),
+        0 0 0 2px rgba(255,68,0,0.3);
+    border-color: #FF4400;
+}
+
+input[type=range]::-moz-range-track {
+    width: 100%;
+    height: 3px;
+    cursor: pointer;
+    background: transparent;
+    border-radius: 0;
+}
+
+input[type=range]::-moz-range-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #F5F5F5 0%, #D0D0D0 50%, #B0B0B0 100%);
+    cursor: pointer;
+    border: 2px solid #888;
+    box-shadow: 
+        0 2px 4px rgba(0,0,0,0.3),
+        inset 0 1px 2px rgba(255,255,255,0.8),
+        inset 0 -1px 1px rgba(0,0,0,0.2);
+}
+
+.slider-value {
+    position: absolute;
+    right: 0;
+    top: -18px;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-color);
+    opacity: 0.5;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Select Styling - Minimalist */
@@ -159,23 +266,25 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 .select-wrapper::after {
-    content: "↓";
-    font-size: 10px;
+    content: "▼";
+    font-size: 8px;
     position: absolute;
-    right: 12px;
+    right: 10px;
     top: 50%;
     transform: translateY(-50%);
     pointer-events: none;
     color: var(--text-color);
+    opacity: 0.5;
+    font-weight: bold;
 }
 
 select {
     appearance: none;
     -webkit-appearance: none;
     width: 100%;
-    background-color: rgba(0,0,0,0.05);
-    border: 1px solid transparent;
-    padding: 8px 12px;
+    background: linear-gradient(180deg, #F8F8F8 0%, #F0F0F0 100%);
+    border: 1px solid #BBB;
+    padding: 8px 28px 8px 12px;
     font-family: var(--ui-font);
     font-size: 11px;
     font-weight: 500;
@@ -185,89 +294,182 @@ select {
     cursor: pointer;
     color: var(--text-color);
     transition: all 0.2s;
+    box-shadow: 
+        inset 0 1px 2px rgba(0,0,0,0.1),
+        inset 0 -1px 1px rgba(255,255,255,0.5),
+        0 1px 1px rgba(0,0,0,0.05);
+    position: relative;
 }
 
 select:hover {
-    background-color: rgba(0,0,0,0.08);
+    background: linear-gradient(180deg, #F0F0F0 0%, #E8E8E8 100%);
+    border-color: #999;
+    box-shadow: 
+        inset 0 1px 2px rgba(0,0,0,0.12),
+        inset 0 -1px 1px rgba(255,255,255,0.4),
+        0 1px 2px rgba(0,0,0,0.08);
 }
 
 select:focus {
     border-color: var(--accent-color);
+    box-shadow: 
+        inset 0 1px 2px rgba(0,0,0,0.1),
+        inset 0 -1px 1px rgba(255,255,255,0.5),
+        0 0 0 2px rgba(255,68,0,0.2);
 }
 
-/* Toggle Switch - Technical Style */
-.toggle-switch {
+select:active {
+    box-shadow: 
+        inset 0 2px 4px rgba(0,0,0,0.15),
+        inset 0 -1px 1px rgba(255,255,255,0.3);
+}
+
+/* Physical Toggle Switch - Teenage Engineering Style */
+.toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toggle-switch-physical {
     position: relative;
-    width: 36px;
-    height: 20px;
+    width: 44px;
+    height: 24px;
 }
 
-.toggle-switch input {
+.toggle-switch-physical input {
     opacity: 0;
     width: 0;
     height: 0;
+    position: absolute;
 }
 
-.toggle-label {
-    position: absolute;
+.toggle-handle {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
     cursor: pointer;
+}
+
+.toggle-track {
+    position: absolute;
     top: 0;
     left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0,0,0,0.1);
-    transition: .3s;
-    border-radius: 20px;
-    border: 1px solid transparent;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #D0D0D0 0%, #B0B0B0 100%);
+    border: 1px solid #888;
+    border-radius: 12px;
+    box-shadow: 
+        inset 0 2px 4px rgba(0,0,0,0.2),
+        inset 0 -1px 2px rgba(255,255,255,0.3),
+        0 1px 2px rgba(0,0,0,0.1);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.toggle-label:before {
+.toggle-slider {
     position: absolute;
-    content: "";
-    height: 14px;
-    width: 14px;
+    top: 2px;
     left: 2px;
-    bottom: 2px;
-    background-color: var(--text-color);
-    transition: .3s;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(180deg, #F5F5F5 0%, #E0E0E0 100%);
+    border: 1px solid #999;
     border-radius: 50%;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    box-shadow: 
+        0 2px 4px rgba(0,0,0,0.3),
+        inset 0 1px 2px rgba(255,255,255,0.8),
+        inset 0 -1px 1px rgba(0,0,0,0.1);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
 }
 
-input:checked + .toggle-label {
-    background-color: var(--text-color);
-    border-color: var(--text-color);
+.toggle-switch-physical input:checked + .toggle-handle .toggle-track {
+    background: linear-gradient(180deg, #4A4A4A 0%, #2A2A2A 100%);
+    border-color: #1A1A1A;
+    box-shadow: 
+        inset 0 2px 4px rgba(0,0,0,0.4),
+        inset 0 -1px 2px rgba(255,255,255,0.1),
+        0 1px 2px rgba(0,0,0,0.2);
 }
 
-input:checked + .toggle-label:before {
-    transform: translateX(16px);
-    background-color: var(--bg-color);
+.toggle-switch-physical input:checked + .toggle-handle .toggle-slider {
+    transform: translateX(20px);
+    background: linear-gradient(180deg, #FF4400 0%, #CC3300 100%);
+    border-color: #AA2200;
+    box-shadow: 
+        0 2px 4px rgba(0,0,0,0.3),
+        inset 0 1px 2px rgba(255,255,255,0.3),
+        inset 0 -1px 1px rgba(0,0,0,0.2),
+        0 0 8px rgba(255,68,0,0.4);
 }
 
-/* Button Styling */
-.btn-toggle {
+.toggle-switch-physical input:active + .toggle-handle .toggle-slider {
+    transform: translateX(20px) scale(0.95);
+}
+
+.toggle-switch-physical input:checked:active + .toggle-handle .toggle-slider {
+    transform: translateX(20px) scale(0.95);
+}
+
+/* LED Indicator Lights */
+.indicator-light {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #333;
+    border: 1px solid #111;
+    box-shadow: 
+        inset 0 1px 2px rgba(0,0,0,0.5),
+        0 0 0 rgba(255,68,0,0);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.indicator-light::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
     background: transparent;
-    border: 1px solid var(--text-color);
-    color: var(--text-color);
-    font-family: var(--ui-font);
-    font-size: 10px;
-    font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 2px;
-    cursor: pointer;
-    transition: all 0.2s;
-    opacity: 0.7;
+    transition: all 0.3s ease;
 }
 
-.btn-toggle:hover {
-    opacity: 1;
+.indicator-light.active {
+    background: #FF4400;
+    border-color: #CC3300;
+    box-shadow: 
+        inset 0 1px 2px rgba(255,255,255,0.3),
+        0 0 12px rgba(255,68,0,0.8),
+        0 0 20px rgba(255,68,0,0.4);
+    animation: ledPulse 2s infinite ease-in-out;
 }
 
-.btn-toggle.active {
-    background: var(--accent-color);
-    border-color: var(--accent-color);
-    color: white;
-    opacity: 1;
+.indicator-light.active::before {
+    background: #FF8844;
+    box-shadow: 0 0 4px rgba(255,136,68,0.8);
+}
+
+@keyframes ledPulse {
+    0%, 100% { 
+        opacity: 1;
+        box-shadow: 
+            inset 0 1px 2px rgba(255,255,255,0.3),
+            0 0 12px rgba(255,68,0,0.8),
+            0 0 20px rgba(255,68,0,0.4);
+    }
+    50% { 
+        opacity: 0.7;
+        box-shadow: 
+            inset 0 1px 2px rgba(255,255,255,0.3),
+            0 0 8px rgba(255,68,0,0.6),
+            0 0 16px rgba(255,68,0,0.3);
+    }
 }
 
 /* Dark Mode Overrides */
@@ -279,11 +481,173 @@ body.dark-mode {
 }
 
 body.dark-mode select {
-    background-color: rgba(255,255,255,0.1);
+    background: linear-gradient(180deg, #2A2A2A 0%, #222222 100%);
+    border-color: #444;
+    box-shadow: 
+        inset 0 1px 2px rgba(0,0,0,0.3),
+        inset 0 -1px 1px rgba(255,255,255,0.05),
+        0 1px 1px rgba(0,0,0,0.2);
+}
+
+body.dark-mode select:hover {
+    background: linear-gradient(180deg, #333333 0%, #2A2A2A 100%);
+    border-color: #555;
 }
 
 body.dark-mode .toggle-label {
     background-color: rgba(255,255,255,0.15);
+}
+
+body.dark-mode .panel {
+    background: linear-gradient(180deg, #1A1A1A 0%, #141414 100%);
+    box-shadow: 
+        0 4px 12px rgba(0,0,0,0.4),
+        0 1px 3px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+body.dark-mode .toggle-track {
+    background: linear-gradient(180deg, #404040 0%, #2A2A2A 100%);
+    border-color: #555;
+    box-shadow: 
+        inset 0 2px 4px rgba(0,0,0,0.4),
+        inset 0 -1px 2px rgba(255,255,255,0.05),
+        0 1px 2px rgba(0,0,0,0.3);
+}
+
+body.dark-mode .toggle-slider {
+    background: linear-gradient(180deg, #E0E0E0 0%, #C0C0C0 100%);
+    border-color: #777;
+}
+
+body.dark-mode .slider-track {
+    background: linear-gradient(180deg, #404040 0%, #2A2A2A 100%);
+    border-color: #555;
+}
+
+body.dark-mode input[type=range]::-webkit-slider-thumb {
+    background: linear-gradient(135deg, #E0E0E0 0%, #C0C0C0 50%, #A0A0A0 100%);
+    border-color: #777;
+}
+
+/* Minimize Button */
+.minimize-btn {
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(180deg, #E0E0E0 0%, #D0D0D0 100%);
+    border: 1px solid #999;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: 
+        inset 0 1px 2px rgba(255,255,255,0.5),
+        inset 0 -1px 1px rgba(0,0,0,0.2),
+        0 1px 1px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.minimize-btn:hover {
+    background: linear-gradient(180deg, #F0F0F0 0%, #E0E0E0 100%);
+    box-shadow: 
+        inset 0 1px 2px rgba(255,255,255,0.6),
+        inset 0 -1px 1px rgba(0,0,0,0.15),
+        0 1px 2px rgba(0,0,0,0.15);
+}
+
+.minimize-btn:active {
+    box-shadow: 
+        inset 0 2px 4px rgba(0,0,0,0.2),
+        inset 0 -1px 1px rgba(255,255,255,0.3);
+    transform: translateY(1px);
+}
+
+.minimize-icon,
+.expand-icon {
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--text-color);
+    user-select: none;
+    display: block;
+    transition: 
+        opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.minimize-btn.collapsed .minimize-icon {
+    display: none;
+}
+
+.minimize-btn:not(.collapsed) .expand-icon {
+    display: none;
+}
+
+body.dark-mode .minimize-btn {
+    background: linear-gradient(180deg, #404040 0%, #2A2A2A 100%);
+    border-color: #555;
+    box-shadow: 
+        inset 0 1px 2px rgba(255,255,255,0.05),
+        inset 0 -1px 1px rgba(0,0,0,0.3),
+        0 1px 1px rgba(0,0,0,0.2);
+}
+
+body.dark-mode .minimize-btn:hover {
+    background: linear-gradient(180deg, #505050 0%, #3A3A3A 100%);
+}
+
+/* Panel Collapsed State */
+.panel.collapsed {
+    width: auto;
+    min-width: 200px;
+    padding: 12px 16px;
+    height: auto;
+}
+
+.panel.collapsed .panel-header {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.panel.collapsed .control-group {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+    margin-bottom: 0;
+    pointer-events: none;
+    transition: 
+        opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+        margin-bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.panel.collapsed .panel-header .header-controls {
+    margin-left: auto;
+}
+
+.panel.collapsed .brand {
+    font-size: 10px;
+    white-space: nowrap;
+    transition: font-size 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Panel Content Wrapper */
+.panel-content {
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: 2000px;
+    opacity: 1;
+}
+
+.panel.collapsed .panel-content {
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Blueprint / Grid Overlay (Optional detail for "Design" feel) */
